@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>إحصائيات زيارات جرين راو</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8f4;--surface:#fff;--text:#1d2a1f;--muted:#5b6b5e;--primary:#2e7d32;--accent:#9ccc65;--border:#d7e3d2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Cairo",system-ui,sans-serif;line-height:1.6}
+header{background:var(--primary);color:#fff;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:26px;font-weight:800}
+header p{margin:4px 0 0;opacity:.9;font-size:15px}
+main{max-width:920px;margin:0 auto;padding:18px 14px 40px}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px}
+.num{text-align:center}
+.num b{display:block;font-size:44px;font-weight:800;color:var(--primary);line-height:1.1}
+.num span{color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+h2{margin:0 0 10px;font-size:18px;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:15px}
+.row .l{flex:0 0 34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .bar{flex:1;background:#e8f1e3;border-radius:8px;height:12px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--accent);border-radius:8px}
+.row .v{flex:0 0 auto;min-width:34px;text-align:left;font-weight:700;color:var(--primary)}
+.empty{color:var(--muted);font-size:14px}
+.note{color:var(--muted);font-size:13px;text-align:center;margin-top:18px}
+.tabs{display:flex;gap:8px;justify-content:center;margin:0 0 14px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:15px;font-weight:600;padding:8px 18px;border-radius:999px;border:1px solid var(--primary);background:#fff;color:var(--primary);cursor:pointer}
+.tabs button.on{background:var(--primary);color:#fff}
+.admin{text-align:center;margin-top:22px}
+.admin a{display:inline-block;font-size:14px;color:#b3261e;border:1px solid #e3b5b1;border-radius:10px;padding:8px 16px;text-decoration:none;background:#fff}
+.admin small{display:block;color:var(--muted);font-size:12px;margin-top:6px}
+@media(max-width:640px){.big{gap:8px}.num b{font-size:32px}.grid{grid-template-columns:1fr}.card{padding:12px}}
+</style>
+</head>
+<body>
+<header><h1>إحصائيات زيارات الموقع</h1><p id="upd">جاري التحميل…</p></header>
+<main>
+<div class="tabs" id="tabs">
+  <button data-d="1">النهاردة</button><button data-d="7" class="on">أسبوع</button><button data-d="30">شهر</button><button data-d="60">شهرين</button>
+</div>
+<div class="big">
+  <div class="card num"><b id="period">…</b><span id="plabel">آخر 7 أيام</span></div>
+  <div class="card num"><b id="today">…</b><span>زيارات النهاردة</span></div>
+  <div class="card num"><b id="all">…</b><span>الإجمالي من أول يوم</span></div>
+</div>
+<div class="grid">
+  <div class="card"><h2>أكتر صفحات اتشافت</h2><div id="pages"></div></div>
+  <div class="card"><h2>الزوار جم منين</h2><div id="refs"></div></div>
+  <div class="card"><h2>الدولة</h2><div id="countries"></div></div>
+  <div class="card"><h2>موبايل ولا كمبيوتر</h2><div id="devices"></div></div>
+</div>
+<p class="note">الأرقام بتتحدّث تلقائيًا. الزيارة = شخص دخل الموقع (من نفس الجهاز بتتعد مرة في الـ 8 ساعات).</p>
+</main>
+<script>
+const API="https://greenraw.goatcounter.com/api/v0/", TOKEN="20y4gtwexsghj1q5uil5b8yxyu1qxhj8ba6jkg84a07jwaqi73g", START="2026-12-03T00:00:00+02:00";
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function get(p){
+  for(let i=0;i<5;i++){
+    try{
+      const r=await fetch(API+p,{headers:{Authorization:"Bearer "+TOKEN}});
+      if(r.ok){const j=await r.json(); await sleep(450); return j}
+    }catch(e){}
+    await sleep(1300);
+  }
+  throw new Error(p);
+}
+const iso=d=>d.toISOString().replace(/\.\d+Z$/,"Z");
+const nf=new Intl.NumberFormat("ar-EG");
+const $=id=>document.getElementById(id);
+function bars(id,items){
+  const el=$(id);
+  items=items.filter(x=>x.count>0).slice(0,6);
+  if(!items.length){el.innerHTML='<div class="empty">لسه مفيش بيانات</div>';return}
+  const max=Math.max(...items.map(x=>x.count));
+  el.innerHTML=items.map(x=>`<div class="row"><div class="l">${x.name}</div><div class="bar"><i style="width:${Math.max(6,x.count/max*100)}%"></i></div><div class="v">${nf.format(x.count)}</div></div>`).join("");
+}
+const pageNames={"index":"الرئيسية","products":"المنتجات","about":"من نحن","contact":"تواصل معنا"};
+function pageName(p){
+  const m=p.match(/([a-z]+)\.html/i); if(m&&pageNames[m[1].toLowerCase()]) return pageNames[m[1].toLowerCase()];
+  return p.replace(/^\/greenraw\/?/,"")==="" ? "الرئيسية" : p;
+}
+function refName(n){
+  if(!n) return "دخول مباشر";
+  const s=n.toLowerCase();
+  if(/facebook|fb\.|l\.facebook|m\.facebook/.test(s)) return "فيسبوك";
+  if(/google/.test(s)) return "جوجل";
+  if(/instagram/.test(s)) return "إنستجرام";
+  if(/whatsapp|wa\.me/.test(s)) return "واتساب";
+  if(/t\.co|twitter|x\.com/.test(s)) return "تويتر";
+  return n;
+}
+let run=0;
+async function load(days){
+  const my=++run;
+  const now=new Date();
+  const sod=new Date(now); sod.setHours(0,0,0,0);
+  const w=new Date(sod); w.setDate(w.getDate()-(days-1));
+  const s=iso(w);
+  const names={1:"زيارات النهاردة",7:"آخر 7 أيام",30:"آخر 30 يوم",60:"آخر شهرين"};
+  $("plabel").textContent=names[days];
+  ["period","pages","refs","countries","devices"].forEach(id=>{$(id).innerHTML=id==="period"?"…":""});
+  const tot=await get("stats/total?start="+s); if(my!==run)return;
+  $("period").textContent=nf.format(tot.total_utc??tot.total);
+  const hits=await get("stats/hits?start="+s+"&limit=20"); if(my!==run)return;
+  const agg={};
+  hits.hits.filter(h=>!h.event).forEach(h=>{const n=pageName(h.path);agg[n]=(agg[n]||0)+h.count});
+  bars("pages",Object.entries(agg).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count));
+  const refs=await get("stats/toprefs?start="+s); if(my!==run)return;
+  const ra={}; refs.stats.forEach(x=>{const n=refName(x.name);ra[n]=(ra[n]||0)+x.count});
+  bars("refs",Object.entries(ra).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count));
+  const loc=await get("stats/locations?start="+s); if(my!==run)return;
+  let dn; try{dn=new Intl.DisplayNames(["ar"],{type:"region"})}catch(e){}
+  bars("countries",loc.stats.map(x=>({name:(dn&&/^[A-Z]{2}$/.test(x.id)?dn.of(x.id):x.name),count:x.count})));
+  const sz=await get("stats/sizes?start="+s); if(my!==run)return;
+  const dv={"موبايل":0,"تابلت":0,"كمبيوتر":0};
+  sz.stats.forEach(x=>{ if(/phone/.test(x.id)) dv["موبايل"]+=x.count; else if(x.id==="tablet") dv["تابلت"]+=x.count; else if(/desktop/.test(x.id)) dv["كمبيوتر"]+=x.count });
+  bars("devices",Object.entries(dv).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count));
+  $("upd").textContent="آخر تحديث: "+now.toLocaleString("ar-EG");
+}
+async function main(){
+  const sod=new Date(); sod.setHours(0,0,0,0);
+  const all=await get("stats/total?start="+iso(new Date(START)));
+  $("all").textContent=nf.format(all.total_utc??all.total);
+  const td=await get("stats/total?start="+iso(sod));
+  $("today").textContent=nf.format(td.total_utc??td.total);
+  document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+    load(+b.dataset.d).catch(fail);
+  });
+  await load(7);
+}
+function fail(e){$("upd").textContent="تعذّر تحميل الإحصائيات، جرّب تعمل تحديث للصفحة"}
+main().catch(fail);
+</script>
+</body>
+</html>
