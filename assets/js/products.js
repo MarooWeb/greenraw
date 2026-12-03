@@ -1,0 +1,408 @@
+/* GreenRaw — product data, catalog rendering, order cart and WhatsApp order.
+   No prices anywhere on purpose. */
+(function () {
+  const WA_NUMBER = "201042869292"; // official WhatsApp number (no +, no spaces)
+  const IMG = "assets/images/products/";
+  const CART_KEY = "greenraw-cart";
+
+  // img: null means no card image yet (shows a Placeholder box)
+  const PRODUCTS = [
+    { id: "oxamyl-24-sl", img: "product-oxamyl-24-sl.jpg", cat: "insecticide",
+      name: { ar: "أوكساميل 24%", en: "Oxamyl 24%" }, active: "Oxamyl", form: "SL 24%",
+      formNote: { ar: "مركز قابل للذوبان في الماء", en: "Water-soluble concentrate" },
+      desc: { ar: "يكافح جميع أنواع النيماتودا (تعقد الجذور والتقزم) والحشرات الثاقبة الماصة (المن، التربس، الذبابة البيضاء). جهازي يمتص عبر الجذور والأوراق.",
+              en: "Controls all nematode types (root knot and stunting) and sucking insects (aphids, thrips, whitefly). Systemic, absorbed through roots and leaves." } },
+    { id: "dimethoate-40-ec", img: "product-dimethoate-40-ec.jpg", cat: "insecticide",
+      name: { ar: "دايمثويت 40%", en: "Dimethoate 40%" }, active: "Dimethoate", form: "EC 40%",
+      formNote: { ar: "مستحلب مركز", en: "Emulsifiable concentrate" },
+      desc: { ar: "مبيد حشري وأكاروسي فسفوري عضوي جهازي واسع الطيف، لمكافحة الحشرات الثاقبة الماصة (المن، الذبابة البيضاء، البق الدقيقي، التربس، صانعات الأنفاق).",
+              en: "Broad-spectrum systemic organophosphate insecticide and acaricide against sucking pests (aphids, whitefly, mealybugs, thrips, leafminers)." } },
+    { id: "emamectin-benzoate-5-7-wg", img: "product-emamectin-benzoate-5-7-wg.jpg", cat: "insecticide",
+      name: { ar: "إيمامكتين بنزوات 5.7%", en: "Emamectin benzoate 5.7%" }, active: "Emamectin benzoate", form: "WG 5.7%",
+      formNote: { ar: "محبب قابل للانتشار", en: "Water-dispersible granules" },
+      desc: { ar: "مبيد حشري حيوي واسع الطيف، والتحدي فيه هو فورميوليشن مستقر يحافظ على الأداء والجودة.",
+              en: "Broad-spectrum bio-insecticide. The key challenge is a stable formulation that keeps performance and quality." } },
+    { id: "pyriproxyfen-10-ec", img: "product-pyriproxyfen-10-ec.jpg", cat: "insecticide",
+      name: { ar: "بيريبروكسيفين 10%", en: "Pyriproxyfen 10%" }, active: "Pyriproxyfen", form: "EC 10%",
+      formNote: { ar: "ومتاح خام 95% TC", en: "Also available as 95% TC" },
+      desc: { ar: "منظم نمو حشرات: يمنع تطور الحوريات لحشرات كاملة، يوقف دورة الحياة، ويقلل التكاثر والانتشار.",
+              en: "Insect growth regulator: prevents nymphs from becoming adults, breaks the life cycle and reduces reproduction and spread." } },
+    { id: "spirotetramat-24-sc", img: "product-spirotetramat-24-sc.jpg", cat: "insecticide",
+      name: { ar: "سبيروتترامات 24%", en: "Spirotetramat 24%" }, active: "Spirotetramat", form: "SC 24%",
+      formNote: { ar: "ومتاح خام 98% TC", en: "Also available as 98% TC" },
+      desc: { ar: "مبيد حشري جهازي؛ الكارت يوضح الفرق بين الخام والمنتج النهائي.",
+              en: "Systemic insecticide. The card shows the difference between the raw material and the finished product." } },
+    { id: "lufenuron-5-ec", img: "product-lufenuron-5-ec.jpg", cat: "insecticide",
+      name: { ar: "لوفينورون 5%", en: "Lufenuron 5%" }, active: "Lufenuron", form: "EC 5%",
+      formNote: { ar: "مانع انسلاخ", en: "Chitin synthesis inhibitor" },
+      desc: { ar: "مانع انسلاخ: يمنع تكوين الكيتين، فيوقف نمو اليرقات ويمنع تحولها لحشرات كاملة.",
+              en: "Molt inhibitor: blocks chitin formation, stopping larval growth and preventing them from becoming adults." } },
+    { id: "imidacloprid-35-sc", img: "product-imidacloprid-35-sc.jpg", cat: "insecticide",
+      name: { ar: "إيميداكلوبريد 35%", en: "Imidacloprid 35%" }, active: "Imidacloprid", form: "SC 35%",
+      formNote: { ar: "", en: "" },
+      desc: { ar: "مبيد حشري جهازي واسع الطيف من مجموعة النيونيكوتينويد.",
+              en: "Systemic broad-spectrum insecticide from the neonicotinoid group." } },
+    { id: "fipronil-10-sc", img: "product-fipronil-10-sc.jpg", cat: "insecticide",
+      name: { ar: "فيبرونيل 10%", en: "Fipronil 10%" }, active: "Fipronil", form: "SC 10%",
+      formNote: { ar: "", en: "" },
+      desc: { ar: "يؤثر على الجهاز العصبي للحشرة؛ فعال جدًا ضد النمل والصراصير والنمل الأبيض وبعض الآفات الزراعية.",
+              en: "Acts on the insect nervous system; very effective against ants, cockroaches, termites and some field pests." } },
+    { id: "cypermethrin-10-ec", img: "product-cypermethrin-10-ec.jpg", cat: "insecticide",
+      name: { ar: "سايبر مثرين 10%", en: "Cypermethrin 10%" }, active: "Cypermethrin", form: "EC 10%",
+      formNote: { ar: "", en: "" },
+      desc: { ar: "يؤثر على قنوات الصوديوم في الأعصاب؛ فعال ضد الحشرات الزاحفة والطائرة (ذباب، بعوض، صراصير).",
+              en: "Acts on nerve sodium channels; effective against crawling and flying insects (flies, mosquitoes, cockroaches)." } },
+    { id: "deltamethrin-5-ec", img: "product-deltamethrin-5-ec.jpg", cat: "insecticide",
+      name: { ar: "دلتا مثرين 5%", en: "Deltamethrin 5%" }, active: "Deltamethrin", form: "EC 5%",
+      formNote: { ar: "", en: "" },
+      desc: { ar: "تأثير عصبي قوي جدًا، سريع وطويل، ضد نطاق واسع من الحشرات.",
+              en: "Very strong nerve action, fast and long-lasting, against a wide range of insects." } },
+    { id: "alpha-cypermethrin-10-ec", img: "product-alpha-cypermethrin-10-ec.jpg", cat: "insecticide",
+      name: { ar: "ألفا سايبر مثرين 10%", en: "Alpha-cypermethrin 10%" }, active: "Alpha-cypermethrin", form: "EC 10%",
+      formNote: { ar: "", en: "" },
+      desc: { ar: "تأثير سريع على الحشرات الطائرة والزاحفة: الذباب، البعوض، الصراصير، النمل.",
+              en: "Fast action on flying and crawling insects: flies, mosquitoes, cockroaches, ants." } },
+    { id: "beta-cyfluthrin-12-5-sc", img: "product-beta-cyfluthrin-12-5-sc.jpg", cat: "insecticide",
+      name: { ar: "بيتا سفلوثرين 12.5%", en: "Beta-cyfluthrin 12.5%" }, active: "Beta-cyfluthrin", form: "SC 12.5%",
+      formNote: { ar: "", en: "" },
+      desc: { ar: "تأثير قوي على الأعصاب؛ فعال ضد الذباب والبعوض والصراصير والحشرات الطائرة والزاحفة.",
+              en: "Strong nerve action; effective against flies, mosquitoes, cockroaches and other flying and crawling insects." } },
+    { id: "chlorfenapyr-24-sc", img: "product-chlorfenapyr-24-sc.jpg", cat: "insecticide",
+      name: { ar: "كلورفينابير 24%", en: "Chlorfenapyr 24%" }, active: "Chlorfenapyr", form: "SC 24%",
+      formNote: { ar: "ومتاح 36%", en: "Also available at 36%" },
+      desc: { ar: "من مجموعة البيرولات، يعمل بالملامسة وعن طريق المعدة، ويعطل إنتاج الطاقة داخل خلية الحشرة أو الأكاروس.",
+              en: "From the pyrrole group, acts by contact and ingestion, disrupting energy production inside insect or mite cells." } },
+    { id: "abamectin-1-8-ec", img: "product-abamectin-1-8-ec.jpg", cat: "acaricide",
+      name: { ar: "أبامكتين 1.8%", en: "Abamectin 1.8%" }, active: "Abamectin", form: "EC 1.8%",
+      formNote: { ar: "", en: "" },
+      desc: { ar: "مبيد حشري وأكاروسي حيوي مشتق من تخمر بكتيريا Streptomyces avermitilis؛ ضد الأكاروسات (العنكبوت الأحمر) وصانعات الأنفاق وبعض الحشرات.",
+              en: "Bio-acaricide and insecticide derived from fermentation of Streptomyces avermitilis; against spider mites, leafminers and some insects." } },
+    { id: "pyridaben-20-ec", img: "product-pyridaben-20-ec.jpg", cat: "acaricide",
+      name: { ar: "بيريدابين 20%", en: "Pyridaben 20%" }, active: "Pyridaben", form: "EC 20%",
+      formNote: { ar: "", en: "" },
+      desc: { ar: "مبيد أكاروسي متخصص في العديد من المحاصيل، يعمل بالملامسة ويؤثر على التنفس وإنتاج الطاقة داخل خلية الأكاروس.",
+              en: "Specialized acaricide for many crops; acts by contact and affects respiration and energy production in mite cells." } },
+    { id: "hexythiazox-5-ec", img: "product-hexythiazox-5-ec.jpg", cat: "acaricide",
+      name: { ar: "هيكساثيازوكس 5%", en: "Hexythiazox 5%" }, active: "Hexythiazox", form: "EC 5%",
+      formNote: { ar: "ومتاح 10%", en: "Also available at 10%" },
+      desc: { ar: "مبيد أكاروسي متخصص، يعمل أساسًا على البيض والأطوار غير الكاملة، فيمنع الفقس ويعطل نمو الأكاروس.",
+              en: "Specialized acaricide acting mainly on eggs and immature stages, preventing hatching and stunting mite growth." } },
+    { id: "da-6-98-tc", img: "product-da-6-98-tc.jpg", cat: "pgr", raw: true,
+      name: { ar: "DA-6 98% (خام)", en: "DA-6 98% (raw)" }, active: "DA-6", form: "TC 98%",
+      formNote: { ar: "عبوة 25 كجم", en: "25 kg pack" },
+      desc: { ar: "منظم نمو نباتي خام، عبوة 25 كجم.", en: "Raw plant growth regulator, 25 kg pack." } },
+    { id: "cppu-98-tc", img: "product-cppu-98-tc.jpg", cat: "pgr", raw: true,
+      name: { ar: "CPPU 98% (خام)", en: "CPPU 98% (raw)" }, active: "CPPU", form: "TC 98%",
+      formNote: { ar: "عبوة 25 كجم", en: "25 kg pack" },
+      desc: { ar: "سيتوكينين صناعي خام، عبوة 25 كجم.", en: "Raw synthetic cytokinin, 25 kg pack." } },
+    // Mentioned in posts only — no card image yet
+    { id: "thiophanate-methyl-70-wp", img: "product-thiophanate-methyl-70-wp.jpg", cat: "fungicide",
+      name: { ar: "ثيوفانات ميثيل 70%", en: "Thiophanate-methyl 70%" }, active: "Thiophanate-methyl", form: "WP 70%",
+      formNote: { ar: "", en: "" },
+      desc: { ar: "مبيد فطري جهازي واسع المدى، وقائي وعلاجي وممتد المفعول.",
+              en: "Broad-spectrum systemic fungicide with protective, curative and long-lasting action." } },
+    { id: "hymexazol-30-sl", img: "product-hymexazol-30-sl.jpg", cat: "fungicide",
+      name: { ar: "هيمكسازول 30%", en: "Hymexazol 30%" }, active: "Hymexazol", form: "SL 30%",
+      formNote: { ar: "", en: "" },
+      desc: { ar: "مبيد فطري جهازي للوقاية والعلاج من أمراض التربة وأعفان الجذور.",
+              en: "Systemic fungicide for prevention and treatment of soil diseases and root rots." } },
+    { id: "propamocarb-72-sl", img: "product-propamocarb-72-2-sl.jpg", cat: "fungicide",
+      name: { ar: "بروباموكارب 72.2%", en: "Propamocarb 72.2%" }, active: "Propamocarb", form: "SL 72.2%",
+      formNote: { ar: "", en: "" },
+      desc: { ar: "مبيد فطري جهازي وقائي وعلاجي ضد الفطريات البيضية التي تصيب الجذور والأوراق.",
+              en: "Systemic fungicide, protective and curative against oomycete fungi affecting roots and leaves." } },
+    { id: "azoxystrobin-difenoconazole-sc", img: "product-azoxystrobin-20-difenoconazole-12-5-sc.jpg", cat: "fungicide",
+      name: { ar: "أزوكسي ستروبين 20% + دايفينوكونازول 12.5%", en: "Azoxystrobin 20% + Difenoconazole 12.5%" },
+      active: "Azoxystrobin + Difenoconazole", form: "SC 32.5%",
+      formNote: { ar: "", en: "" },
+      desc: { ar: "مبيد فطري جهازي مزدوج المفعول.", en: "Dual-action systemic fungicide." } }
+  ];
+
+  const L = () => (window.i18n ? window.i18n.lang : "ar");
+  const T = (k) => (window.i18n ? window.i18n.t(k) : k);
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const byId = (id) => PRODUCTS.find(p => p.id === id);
+  const imgPath = (p) => (p.img ? IMG + p.img : null);
+
+  // Cart
+  function loadCart() {
+    try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; }
+  }
+  let cart = loadCart();
+  function saveCart() {
+    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
+    updateBadge();
+  }
+  function updateBadge() {
+    document.querySelectorAll(".badge").forEach(b => {
+      b.textContent = cart.length;
+      b.setAttribute("data-count", cart.length);
+    });
+  }
+  function addToCart(id, qty) {
+    const item = cart.find(i => i.id === id);
+    if (item) item.qty += qty;
+    else cart.push({ id, qty, note: "" });
+    saveCart();
+    toast(T("products.added"));
+  }
+
+  function toast(msg) {
+    let el = document.getElementById("toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "toast"; el.className = "toast"; el.setAttribute("role", "status");
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  // Card template
+  function cardHTML(p) {
+    const name = p.name[L()];
+    const src = imgPath(p);
+    const media = src
+      ? `<div class="thumb-wrap"><img class="thumb" src="${src}" alt="${esc(name)}" loading="lazy"></div>`
+      : `<div class="img-ph">${esc(T("products.no_image"))}</div>`;
+    const variant = p.variant ? `<span class="tag">${esc(T("products.variant"))}</span>` : "";
+    return `
+      <article class="card product-card reveal">
+        ${media}
+        <div class="name">${esc(name)}</div>
+        <div class="active">${esc(p.active)} · <span class="tag">${esc(p.form)}</span> ${variant}</div>
+        <div class="row">
+          <button class="btn btn-outline btn-small" data-view="${p.id}">${esc(T("products.view"))}</button>
+          <button class="btn btn-small" data-add="${p.id}">${esc(T("products.add"))}</button>
+        </div>
+      </article>`;
+  }
+
+  // Featured on home (fixed picks that have images)
+  function renderFeatured() {
+    const el = document.getElementById("featuredGrid");
+    if (!el) return;
+    const picks = ["oxamyl-24-sl", "emamectin-benzoate-5-7-wg", "pyriproxyfen-10-ec", "abamectin-1-8-ec", "deltamethrin-5-ec", "pyridaben-20-ec"];
+    el.innerHTML = picks.map(id => byId(id)).filter(Boolean).map(cardHTML).join("");
+    observe(el);
+  }
+
+  // Catalog page
+  let activeCat = (function () {
+    try { const c = new URLSearchParams(location.search).get("cat"); return c || "all"; } catch (e) { return "all"; }
+  })();
+  let query = "";
+  function renderCatalog() {
+    const grid = document.getElementById("productGrid");
+    if (!grid) return;
+    const q = query.trim().toLowerCase();
+    const list = PRODUCTS.filter(p => {
+      if (activeCat !== "all" && p.cat !== activeCat) return false;
+      if (!q) return true;
+      return [p.name.ar, p.name.en, p.active, p.form].join(" ").toLowerCase().includes(q);
+    });
+    grid.innerHTML = list.length ? list.map(cardHTML).join("") : `<p class="muted">${esc(T("products.empty"))}</p>`;
+    observe(grid);
+  }
+  function renderFilters() {
+    const wrap = document.getElementById("filters");
+    if (!wrap) return;
+    const cats = [["all", "cat.all"], ["insecticide", "cat.insecticide"], ["acaricide", "cat.acaricide"], ["fungicide", "cat.fungicide"], ["pgr", "cat.pgr"]];
+    wrap.innerHTML = cats.map(([k, key]) =>
+      `<button class="chip ${k === activeCat ? "active" : ""}" data-cat="${k}">${esc(T(key))}</button>`).join("");
+  }
+
+  // Product modal
+  function openProduct(id) {
+    const p = byId(id);
+    if (!p) return;
+    const modal = document.getElementById("productModal");
+    const body = document.getElementById("productModalBody");
+    const name = p.name[L()];
+    const src = imgPath(p);
+    const media = src
+      ? `<img src="${src}" alt="${esc(name)}">`
+      : `<div class="img-ph">${esc(T("products.no_image"))}</div>`;
+    body.innerHTML = `
+      <div class="modal-grid">
+        <div>${media}</div>
+        <div>
+          <h2 style="font-size:1.4rem">${esc(name)}</h2>
+          <p class="muted">${esc(p.desc[L()])}</p>
+          <div class="spec">
+            <div><span>${esc(T("products.active"))}</span><span>${esc(p.active)}</span></div>
+            <div><span>${esc(T("products.form"))}</span><span>${esc(p.form)}${p.formNote[L()] ? " — " + esc(p.formNote[L()]) : ""}</span></div>
+            <div><span>${esc(T("products.size"))}</span><span>${esc(T("products.size.val"))}</span></div>
+          </div>
+          <div class="qty-row">
+            <label for="modalQty">${esc(T("products.qty.label"))}</label>
+            <input id="modalQty" class="qty" type="number" min="1" value="1">
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" id="modalAdd" data-id="${p.id}">${esc(T("products.modal.add"))}</button>
+            <button class="btn btn-outline" id="modalCart">${esc(T("products.modal.open_cart"))}</button>
+          </div>
+        </div>
+      </div>`;
+    modal.classList.add("open");
+    document.getElementById("modalAdd").addEventListener("click", () => {
+      const q = Math.max(1, parseInt(document.getElementById("modalQty").value, 10) || 1);
+      addToCart(p.id, q);
+    });
+    document.getElementById("modalCart").addEventListener("click", () => { closeAll(); openCart(); });
+  }
+
+  // Cart modal
+  function renderCart() {
+    const body = document.getElementById("cartBody");
+    if (!body) return;
+    if (!cart.length) {
+      body.innerHTML = `<p class="cart-empty">${esc(T("products.cart.empty"))}</p>`;
+      return;
+    }
+    const rows = cart.map(item => {
+      const p = byId(item.id);
+      if (!p) return "";
+      const src = imgPath(p);
+      const thumb = src ? `<img src="${src}" alt="">` : `<div class="img-ph" style="min-height:64px;padding:4px;font-size:.7rem">${esc(T("products.no_image_short"))}</div>`;
+      return `
+        <div class="cart-item" data-row="${item.id}">
+          ${thumb}
+          <div>
+            <strong>${esc(p.name[L()])}</strong>
+            <div class="muted" style="font-size:.9rem">${esc(p.active)} · ${esc(p.form)}</div>
+            <div class="controls">
+              <label>${esc(T("products.cart.qty"))}</label>
+              <input class="qty" type="number" min="1" value="${item.qty}" data-qty="${item.id}">
+            </div>
+          </div>
+          <button class="btn btn-danger btn-small" data-remove="${item.id}">${esc(T("products.cart.remove"))}</button>
+        </div>`;
+    }).join("");
+    body.innerHTML = `
+      ${rows}
+      <div class="field" style="margin-top:16px">
+        <label for="orderNote">${esc(T("products.cart.note"))}</label>
+        <textarea id="orderNote" class="textarea" placeholder="${esc(T("products.cart.note.ph"))}">${esc(orderNoteValue)}</textarea>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between">
+        <button class="btn btn-outline btn-small" id="clearCart">${esc(T("products.cart.clear"))}</button>
+        <button class="btn" id="sendOrder">${esc(T("products.cart.send"))}</button>
+      </div>`;
+  }
+  let orderNoteValue = "";
+
+  function openCart() {
+    renderCart();
+    document.getElementById("cartModal").classList.add("open");
+  }
+
+  function buildOrderMessage(note) {
+    const base = new URL(document.baseURI);
+    const lines = [];
+    if (L() === "ar") {
+      lines.push("مرحباً GreenRaw، أريد طلب المنتجات التالية:");
+    } else {
+      lines.push("Hello GreenRaw, I would like to order the following products:");
+    }
+    lines.push("");
+    cart.forEach((item, i) => {
+      const p = byId(item.id);
+      if (!p) return;
+      const src = imgPath(p);
+      const imgUrl = src ? new URL(src, base).href : (L() === "ar" ? "بدون صورة حالياً" : "No image yet");
+      if (L() === "ar") {
+        lines.push(`${i + 1}. ${p.name.ar}`);
+        lines.push(`   المادة الفعالة: ${p.active} | الفورميوليشن: ${p.form}`);
+        lines.push(`   الكمية: ${item.qty}`);
+        lines.push(`   صورة المنتج: ${imgUrl}`);
+      } else {
+        lines.push(`${i + 1}. ${p.name.en}`);
+        lines.push(`   Active: ${p.active} | Formulation: ${p.form}`);
+        lines.push(`   Quantity: ${item.qty}`);
+        lines.push(`   Product image: ${imgUrl}`);
+      }
+      lines.push("");
+    });
+    if (note && note.trim()) {
+      lines.push(L() === "ar" ? `ملاحظات: ${note.trim()}` : `Notes: ${note.trim()}`);
+    }
+    return lines.join("\n");
+  }
+
+  function sendOrder() {
+    const note = (document.getElementById("orderNote") || {}).value || "";
+    orderNoteValue = note;
+    if (!cart.length) return;
+    const msg = buildOrderMessage(note);
+    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  }
+
+  function closeAll() {
+    document.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open"));
+  }
+
+  // Scroll reveal
+  let io = null;
+  function observe(root) {
+    const els = (root || document).querySelectorAll(".reveal:not(.visible)");
+    if (!("IntersectionObserver" in window)) { els.forEach(e => e.classList.add("visible")); return; }
+    if (!io) {
+      io = new IntersectionObserver(entries => {
+        entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); } });
+      }, { threshold: 0.12 });
+    }
+    els.forEach(e => io.observe(e));
+  }
+  window.observeReveal = observe;
+
+  // Events (delegated)
+  document.addEventListener("click", (e) => {
+    const add = e.target.closest("[data-add]");
+    if (add) return addToCart(add.dataset.add, 1);
+    const view = e.target.closest("[data-view]");
+    if (view) return openProduct(view.dataset.view);
+    const chip = e.target.closest("[data-cat]");
+    if (chip) { activeCat = chip.dataset.cat; renderFilters(); renderCatalog(); return; }
+    const rem = e.target.closest("[data-remove]");
+    if (rem) {
+      cart = cart.filter(i => i.id !== rem.dataset.remove);
+      saveCart(); renderCart(); toast(T("products.removed")); return;
+    }
+    if (e.target.id === "clearCart") { cart = []; saveCart(); renderCart(); return; }
+    if (e.target.id === "sendOrder" || e.target.closest("#sendOrder")) return sendOrder();
+    if (e.target.id === "openCartBtn" || e.target.closest("#openCartBtn")) return openCart();
+    const closer = e.target.closest("[data-close]");
+    if (closer || e.target.classList.contains("overlay")) return closeAll();
+  });
+  document.addEventListener("input", (e) => {
+    if (e.target.id === "productSearch") { query = e.target.value; renderCatalog(); }
+    if (e.target.dataset && e.target.dataset.qty) {
+      const item = cart.find(i => i.id === e.target.dataset.qty);
+      if (item) { item.qty = Math.max(1, parseInt(e.target.value, 10) || 1); saveCart(); }
+    }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+
+  document.addEventListener("langchange", () => {
+    renderFilters(); renderCatalog(); renderFeatured(); renderCart();
+    const s = document.getElementById("productSearch");
+    if (s) s.setAttribute("placeholder", T("products.search"));
+  });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    updateBadge();
+    renderFilters();
+    renderCatalog();
+    renderFeatured();
+    const cartBtn = document.getElementById("cartBtn");
+    if (cartBtn) cartBtn.addEventListener("click", openCart);
+  });
+
+  window.GreenRaw = {
+    PRODUCTS, WA_NUMBER, addToCart,
+    setCat(c) { activeCat = c || "all"; renderFilters(); renderCatalog(); }
+  };
+})();
