@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GreenRaw — تواصل معنا</title>
+  <meta name="description" content="GreenRaw — For Raw Materials. مواد خام ومنتجات زراعية: مبيدات حشرية وأكاروسية وفطرية ومنظمات نمو نباتية.">
+  <meta property="og:title" content="GreenRaw">
+  <meta property="og:description" content="For Raw Materials — مواد خام ومنتجات زراعية">
+  <meta property="og:image" content="assets/images/brand/greenraw-logo.png">
+  <link rel="icon" href="assets/images/brand/greenraw-logo.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/theme.js"></script>
+</head>
+<body>
+<noscript><style>.splash{display:none}</style></noscript>
+<div class="splash" id="splash" aria-hidden="true"><img src="assets/images/brand/greenraw-logo-transparent.png" alt=""></div>
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="index.html">
+      <img src="assets/images/brand/greenraw-logo-transparent.png" alt="GreenRaw logo">
+      <div><span>GreenRaw</span><small data-i18n="brand.tag">For Raw Materials</small></div>
+    </a>
+    <nav class="nav-links" id="navLinks">
+        <a href="index.html" data-i18n="nav.home" class="">nav.home</a>
+        <a href="products.html" data-i18n="nav.products" class="">nav.products</a>
+        <a href="about.html" data-i18n="nav.about" class="">nav.about</a>
+        <a href="contact.html" data-i18n="nav.contact" class="active">nav.contact</a>
+    </nav>
+    <div class="nav-controls">
+      <button class="icon-btn" id="themeBtn" data-i18n-aria="btn.theme" aria-pressed="false">🌙</button>
+      <button class="icon-btn" id="langBtn" data-i18n-aria="btn.lang">EN</button>
+      <button class="icon-btn cart-btn" id="cartBtn" data-i18n-aria="btn.cart">🛒<span class="badge" data-count="0"></span></button>
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-expanded="false" aria-label="Menu" data-i18n-aria="btn.menu">☰</button>
+    </div>
+  </div>
+</header>
+<main>
+
+  <section>
+    <div class="container">
+      <div class="section-head reveal">
+        <h1 data-i18n="contact.title"></h1>
+        <p data-i18n="contact.desc"></p>
+      </div>
+      <div class="contact-grid">
+        <div class="info-list">
+          <div class="info-item reveal">
+            <div class="ico">📍</div>
+            <div><strong data-i18n="contact.address"></strong><span data-i18n="contact.address.val"></span></div>
+          </div>
+          <div class="info-item reveal d1">
+            <div class="ico">💬</div>
+            <div><strong data-i18n="contact.whatsapp"></strong>
+              <a href="https://wa.me/201042869292" target="_blank" rel="noopener"><span dir="ltr">+20 104 286 9292</span></a></div>
+          </div>
+          <div class="info-item reveal d2">
+            <div class="ico">📞</div>
+            <div><strong data-i18n="contact.call"></strong>
+              <a href="tel:+201099343499"><span dir="ltr">010 9934 3499</span></a></div>
+          </div>
+          <div class="info-item reveal d2">
+            <div class="ico">🔗</div>
+            <div><strong data-i18n="contact.social"></strong>
+              <div class="social">
+                <a class="tag" href="https://www.facebook.com/profile.php?id=61586016868835" target="_blank" rel="noopener" data-i18n="contact.fb"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form class="form reveal d1" id="contactForm" novalidate>
+          <h2 style="font-size:1.4rem" data-i18n="contact.form.title"></h2>
+          <div class="row2">
+            <div class="field">
+              <label for="cName" data-i18n="contact.form.name"></label>
+              <input id="cName" name="name" class="input" required>
+            </div>
+            <div class="field">
+              <label for="cPhone" data-i18n="contact.form.phone"></label>
+              <input id="cPhone" name="phone" class="input" type="tel" dir="ltr">
+            </div>
+          </div>
+          <div class="field">
+            <label for="cSubject" data-i18n="contact.form.subject"></label>
+            <input id="cSubject" name="subject" class="input">
+          </div>
+          <div class="field">
+            <label for="cMessage" data-i18n="contact.form.message"></label>
+            <textarea id="cMessage" name="message" class="textarea" required></textarea>
+          </div>
+          <p id="formError" class="muted" style="display:none;color:#c62828"></p>
+          <button class="btn" type="submit" data-i18n="contact.form.send"></button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="brand"><img src="assets/images/brand/greenraw-logo-transparent.png" alt="GreenRaw" style="height:52px"><div><span>GreenRaw</span><small data-i18n="brand.tag">For Raw Materials</small></div></div>
+        <p class="muted" data-i18n="home.about.text" style="margin-top:12px"></p>
+      </div>
+      <div>
+        <h3 data-i18n="footer.quick"></h3>
+        <a href="index.html" data-i18n="nav.home"></a>
+        <a href="products.html" data-i18n="nav.products"></a>
+        <a href="about.html" data-i18n="nav.about"></a>
+        <a href="contact.html" data-i18n="nav.contact"></a>
+      </div>
+      <div>
+        <h3 data-i18n="footer.contact"></h3>
+        <div class="fbtns">
+          <a class="fbtn" href="https://wa.me/201042869292" target="_blank" rel="noopener" data-i18n-aria="contact.whatsapp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg></a>
+          <a class="fbtn" href="tel:+201099343499" data-i18n-aria="contact.call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></a>
+          <a class="fbtn" href="https://www.facebook.com/profile.php?id=61586016868835" target="_blank" rel="noopener" data-i18n-aria="contact.fb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="copy">© <span data-year>2026</span> GreenRaw — <span data-i18n="footer.rights"></span></div>
+  </div>
+</footer>
+
+<div class="overlay" id="productModal" role="dialog" aria-modal="true">
+  <div class="modal"><button class="close" data-close aria-label="Close">✕</button><div id="productModalBody"></div></div>
+</div>
+<div class="overlay" id="cartModal" role="dialog" aria-modal="true">
+  <div class="modal"><button class="close" data-close aria-label="Close">✕</button>
+    <h2 style="font-size:1.4rem" data-i18n="products.cart.title"></h2>
+    <div id="cartBody"></div>
+  </div>
+</div>
+
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
