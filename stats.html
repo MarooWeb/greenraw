@@ -62,7 +62,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function get(p){
   for(let i=0;i<5;i++){
     try{
-      const r=await fetch(API+p,{headers:{Authorization:"Bearer "+TOKEN}});
+      const r=await fetch(API+p,{cache:"no-store",headers:{Authorization:"Bearer "+TOKEN}});
       if(r.ok){const j=await r.json(); await sleep(450); return j}
     }catch(e){}
     await sleep(1300);
