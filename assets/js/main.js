@@ -64,6 +64,15 @@
     });
   }
 
+  function setupHeaderShadow() {
+    const header = document.querySelector(".site-header");
+    if (!header) return;
+    let ticking = false;
+    const update = () => { header.classList.toggle("scrolled", window.scrollY > 8); ticking = false; };
+    window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+
   function setupYear() {
     document.querySelectorAll("[data-year]").forEach(el => { el.textContent = new Date().getFullYear(); });
   }
@@ -74,5 +83,6 @@
     setupContact();
     setupSplash();
     setupYear();
+    setupHeaderShadow();
   });
 })();
