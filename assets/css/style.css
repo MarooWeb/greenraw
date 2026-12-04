@@ -328,3 +328,60 @@ section { padding: 64px 0; }
   .gallery { grid-template-columns: 1fr 1fr; }
   .brand small { display: none; }
 }
+
+/* Blue page background (sampled from the product photos: #2566b3) */
+:root {
+  --bg: #2566b3;
+  --page-text: #ffffff;
+  --page-muted: #e3eefb;
+  --link: #d4f0a8;
+  --header-bg: rgba(37, 102, 179, 0.94);
+  --header-border: rgba(255, 255, 255, 0.25);
+  --footer-bg: #1b4f8e;
+  --shadow: 0 8px 24px rgba(8, 30, 66, 0.28);
+}
+:root[data-theme="dark"] {
+  --bg: #0d2b4e;
+  --surface: #133b69;
+  --surface-2: #1a4b82;
+  --border: #2f5f95;
+  --page-text: #f2f7fd;
+  --page-muted: #c3d6ec;
+  --link: #b9e38a;
+  --header-bg: rgba(13, 43, 78, 0.94);
+  --header-border: rgba(255, 255, 255, 0.15);
+  --footer-bg: #0a2240;
+  --ph-bg: repeating-linear-gradient(45deg, #1a4b82, #1a4b82 10px, #133b69 10px, #133b69 20px);
+}
+body { color: var(--page-text); }
+a { color: var(--link); }
+.site-header { border-bottom-color: var(--header-border); }
+.brand, .nav-links a { color: var(--page-text); }
+.brand small, .section-head p, .lead, .muted { color: var(--page-muted); }
+.nav-links a::after { background: var(--link); }
+.bullets li::before { color: var(--link); }
+.bullets li { border-bottom-color: var(--header-border); }
+.btn-outline { color: #fff; border-color: #fff; }
+.btn-outline:hover { background: #fff; color: #1b4f8e; }
+.btn { box-shadow: 0 2px 10px rgba(8, 30, 66, 0.25); }
+/* surfaces keep dark text and the green accent */
+.card, .form, .info-item, .modal { color: var(--text); }
+.card a, .form a, .info-item a, .modal a { color: var(--primary); }
+.card .muted, .form .muted, .info-item .muted, .modal .muted { color: var(--muted); }
+.card .btn-outline, .form .btn-outline, .info-item .btn-outline, .modal .btn-outline { color: var(--primary); border-color: var(--primary); }
+.card .btn-outline:hover, .form .btn-outline:hover, .info-item .btn-outline:hover, .modal .btn-outline:hover { background: var(--primary); color: #fff; }
+.card .bullets li::before { color: var(--primary); }
+.card .bullets li, .modal .bullets li { border-bottom-color: var(--border); }
+.btn, .btn:hover, .chip.active, .toast { color: #fff; }
+.site-footer { background: var(--footer-bg); border-top-color: var(--header-border); color: var(--page-text); }
+.footer-grid a, .copy { color: var(--page-muted); }
+.footer-grid .fbtn { color: var(--primary); }
+.footer-grid .fbtn:hover { color: #fff; }
+.copy { border-top-color: var(--header-border); }
+@media (max-width: 900px) {
+  .nav-links a { color: var(--text); }
+  .nav-links { background: var(--surface); }
+}
+/* Logo sits on a light plate so its dark blue stays visible on the blue page */
+.brand img, .logo-top img, .splash img { background: #fff; border-radius: 18px; padding: 4px; }
+.brand img { height: 56px; border-radius: 14px; padding: 3px; }
