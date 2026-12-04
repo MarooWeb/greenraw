@@ -385,3 +385,43 @@ a { color: var(--link); }
 .brand img { height: 56px; border-radius: 14px; padding: 3px; }
 /* Logo sits on a light plate so its dark blue stays visible on the blue page */
 .brand img, .logo-top img, .splash img { background: #fff; border-radius: 18px; padding: 4px; }
+
+/* ===== Motion polish (transform/opacity only, all under 400ms) ===== */
+/* Scroll reveal: keyframe based so the stagger delay never slows hover transitions */
+.reveal { transition: none; }
+.card.reveal { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.reveal.d1 { --stagger: 60ms; transition-delay: 0s; }
+.reveal.d2 { --stagger: 120ms; transition-delay: 0s; }
+.reveal.d3 { --stagger: 180ms; transition-delay: 0s; }
+.reveal.visible { animation: reveal-up .38s cubic-bezier(.2, .7, .2, 1) var(--stagger, 0s) backwards; }
+.product-card.reveal.visible { animation-name: reveal-card; }
+.grid.swap .product-card.reveal.visible { animation: swap-in .26s ease var(--stagger, 0s) backwards; }
+@keyframes reveal-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes reveal-card { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes swap-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+
+/* Header shadow once the page is scrolled */
+.site-header { transition: box-shadow .25s ease; }
+.site-header.scrolled { box-shadow: 0 4px 18px rgba(8, 30, 66, 0.28); }
+
+/* Filter chips */
+.chip { transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .15s ease; }
+
+/* Product card hover: desktop / hover-capable devices only */
+.product-card .thumb-wrap img { transition: transform .35s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .product-card.reveal.visible:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(8, 30, 66, 0.35); }
+  .product-card:hover .thumb-wrap img { transform: scale(1.05); }
+}
+
+/* Touch press feedback: gentle, buttons only on product cards */
+.btn, .chip, .icon-btn, .fbtn, .card { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (hover: none) {
+  .product-card:active { transform: none; }
+  .btn:active, .chip:active, .icon-btn:active, .fbtn:active { transform: scale(.96); transition-duration: .1s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal.visible { animation: none !important; opacity: 1; transform: none; }
+  .product-card:hover .thumb-wrap img, .product-card.reveal.visible:hover, .btn:active, .chip:active, .icon-btn:active, .fbtn:active { transform: none !important; }
+}
