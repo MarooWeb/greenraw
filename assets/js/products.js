@@ -203,8 +203,18 @@
       if (!q) return true;
       return [p.name.ar, p.name.en, p.active, p.form].join(" ").toLowerCase().includes(q);
     });
+    // Smooth swap: hold the grid height so the page below does not jump, then fade/scale the new cards in
+    const swap = grid.dataset.rendered === "1";
+    if (swap) { grid.style.minHeight = grid.offsetHeight + "px"; clearTimeout(renderCatalog._t); }
     grid.innerHTML = list.length ? list.map(cardHTML).join("") : `<p class="muted">${esc(T("products.empty"))}</p>`;
-    observe(grid);
+    grid.dataset.rendered = "1";
+    if (swap) {
+      grid.classList.add("swap");
+      grid.querySelectorAll(".reveal").forEach((el, i) => { el.style.setProperty("--stagger", Math.min(i, 6) * 25 + "ms"); el.classList.add("visible"); });
+      renderCatalog._t = setTimeout(() => { grid.style.minHeight = ""; }, 450);
+    } else {
+      observe(grid);
+    }
   }
   function renderFilters() {
     const wrap = document.getElementById("filters");
@@ -351,7 +361,14 @@
     if (!("IntersectionObserver" in window)) { els.forEach(e => e.classList.add("visible")); return; }
     if (!io) {
       io = new IntersectionObserver(entries => {
-        entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); } });
+        // Stagger items that enter together (max 5 steps) so a grid ripples in instead of popping
+        entries.filter(en => en.isIntersecting).forEach((en, i) => {
+          if (!en.target.classList.contains("d1") && !en.target.classList.contains("d2") && !en.target.classList.contains("d3")) {
+            en.target.style.setProperty("--stagger", Math.min(i, 5) * 60 + "ms");
+          }
+          en.target.classList.add("visible");
+          io.unobserve(en.target);
+        });
       }, { threshold: 0.12 });
     }
     els.forEach(e => io.observe(e));
