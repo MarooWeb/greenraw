@@ -429,12 +429,37 @@ a { color: var(--link); }
   .product-card:hover .thumb-wrap img, .product-card.reveal.visible:hover, .btn:active, .chip:active, .icon-btn:active, .fbtn:active { transform: none !important; }
 }
 
-/* Header logo: the white plate hugs the mark with slim, even padding (4px) so the
-   artwork fills it. 4px stays outside the corner arc of a 10px radius, so the
-   wordmark is never clipped. */
+/* Header row: badge + wordmark + icon buttons on one line. The badge and the
+   buttons keep their size and the wordmark keeps its own space, so nothing can
+   slide under anything else at any width. */
+.nav-wrap { gap: 12px; }
+.brand { min-width: 0; }
+.brand img { flex: 0 0 auto; }
+.brand > div { min-width: 0; }
+.brand span { white-space: nowrap; }
+.nav-controls { flex: 0 0 auto; }
+
+/* Header logo: the white plate hugs the mark with even 6px padding, so the
+   artwork fills it and the wordmark inside the logo clears the rounded corners. */
 .site-header .brand img {
-  height: 64px; width: auto; padding: 4px; border-radius: 10px;
+  height: 64px; width: auto; padding: 6px; border-radius: 12px;
   object-fit: contain; display: block;
 }
 /* Footer badge: same slim, even padding on its 52px plate */
 .site-footer .brand img { padding: 4px; border-radius: 10px; }
+
+/* Phones: the four buttons and the wordmark share the row with the badge, so
+   both step down a little before the row runs out of space. */
+@media (max-width: 560px) {
+  .brand span { font-size: clamp(13px, 4.2vw, 16px); }
+}
+@media (max-width: 420px) {
+  .nav-wrap { gap: 10px; }
+  .icon-btn { width: 38px; height: 38px; }
+  .nav-controls { gap: 6px; }
+}
+@media (max-width: 350px) {
+  .nav-wrap { gap: 8px; }
+  .icon-btn { width: 36px; height: 36px; }
+  .nav-controls { gap: 5px; }
+}
