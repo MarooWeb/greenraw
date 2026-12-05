@@ -439,14 +439,15 @@ a { color: var(--link); }
 .brand span { white-space: nowrap; }
 .nav-controls { flex: 0 0 auto; }
 
-/* Header logo: the white plate hugs the mark with even 6px padding, so the
-   artwork fills it and the wordmark inside the logo clears the rounded corners. */
+/* Header logo: the artwork runs edge to edge (the GreenRaw wordmark at the
+   bottom is its widest part), so the white plate keeps an even 8px margin on
+   all four sides and a small radius that never bites into the wordmark's ends. */
 .site-header .brand img {
-  height: 64px; width: auto; padding: 6px; border-radius: 12px;
+  height: 64px; width: auto; padding: 8px; border-radius: 10px;
   object-fit: contain; display: block;
 }
-/* Footer badge: same slim, even padding on its 52px plate */
-.site-footer .brand img { padding: 4px; border-radius: 10px; }
+/* Footer badge: the same even 8px margin on its 52px plate */
+.site-footer .brand img { padding: 8px; border-radius: 10px; }
 
 /* Phones: the four buttons and the wordmark share the row with the badge, so
    both step down a little before the row runs out of space. */
