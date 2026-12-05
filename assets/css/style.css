@@ -429,5 +429,12 @@ a { color: var(--link); }
   .product-card:hover .thumb-wrap img, .product-card.reveal.visible:hover, .btn:active, .chip:active, .icon-btn:active, .fbtn:active { transform: none !important; }
 }
 
-/* Header logo: bigger plate, comfortable padding so the whole mark shows */
-.site-header .brand img { height: 64px; padding: 8px 10px; border-radius: 12px; object-fit: contain; }
+/* Header logo: the white plate hugs the mark with slim, even padding (4px) so the
+   artwork fills it. 4px stays outside the corner arc of a 10px radius, so the
+   wordmark is never clipped. */
+.site-header .brand img {
+  height: 64px; width: auto; padding: 4px; border-radius: 10px;
+  object-fit: contain; display: block;
+}
+/* Footer badge: same slim, even padding on its 52px plate */
+.site-footer .brand img { padding: 4px; border-radius: 10px; }
