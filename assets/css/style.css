@@ -134,7 +134,7 @@ section { padding: 64px 0; }
 /* Logo at the very top of the homepage */
 .logo-top { padding: 28px 0 0; text-align: center; }
 .logo-top img {
-  height: clamp(130px, 24vh, 210px); width: auto; margin-inline: auto;
+  height: clamp(160px, 27vh, 230px); width: auto; margin-inline: auto;
   animation: logo-in .9s cubic-bezier(.2, .7, .2, 1) both;
 }
 
@@ -320,7 +320,7 @@ section { padding: 64px 0; }
 }
 @media (max-width: 560px) {
   .reveal { transform: translateY(14px); }
-  .logo-top img { height: 130px; }
+  .logo-top img { height: 160px; }
   .hero { padding: 44px 0; }
   .hero-actions .btn { flex: 1 1 auto; justify-content: center; }
   .toast { white-space: nowrap; }
@@ -383,8 +383,11 @@ a { color: var(--link); }
   .nav-links { background: var(--surface); }
 }
 .brand img { height: 56px; border-radius: 14px; padding: 3px; }
-/* Logo sits on a light plate so its dark blue stays visible on the blue page */
-.brand img, .logo-top img, .splash img { background: #fff; border-radius: 18px; padding: 4px; }
+/* Logo sits on a light plate so its dark blue stays visible on the blue page.
+   Padding is wide enough that the rounded corners never cut into the GreenRaw wordmark at the bottom. */
+.brand img { background: #fff; border-radius: 12px; padding: 8px; }
+.logo-top img { background: #fff; border-radius: 20px; padding: 14px; }
+.splash img { background: #fff; border-radius: 16px; padding: 12px; }
 
 /* ===== Motion polish (transform/opacity only, all under 400ms) ===== */
 /* Scroll reveal: keyframe based so the stagger delay never slows hover transitions */
