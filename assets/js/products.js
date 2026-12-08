@@ -115,7 +115,32 @@
       name: { ar: "أزوكسى ستروبين 12.5% + دايفينوكونازول 20%", en: "Azoxystrobin 12.5% + Difenoconazole 20%" },
       active: "Azoxystrobin + Difenoconazole", form: "SC 32.5%",
       formNote: { ar: "", en: "" },
-      desc: { ar: "مبيد فطري جهازي مزدوج المفعول.", en: "Dual-action systemic fungicide." } }
+      desc: { ar: "مبيد فطري جهازي مزدوج المفعول.", en: "Dual-action systemic fungicide." } },
+    { id: "fosetyl-aluminium-80-wp", img: "product-fosetyl-aluminium-80-wp.jpg", cat: "fungicide",
+      name: { ar: "فوستيل ألومنيوم 80%", en: "Fosetyl-Aluminium 80%" }, active: "Fosetyl-Aluminium", form: "WP 80%",
+      formNote: { ar: "عبوة 25 كجم", en: "25 kg pack" },
+      desc: { ar: "مبيد فطري جهازي واسع المدى، يستخدم في علاج عفن الجذور وموت البادرات والبياض الزغبي والندوات والتبقع. وقائي وعلاجي ويمتص داخل النبات.",
+              en: "Broad-spectrum systemic fungicide for root rots, seedling blight, downy mildew, blights and spotting. Protective and curative, absorbed inside the plant." } },
+    { id: "thiocyclam-50-sp", img: "product-thiocyclam-50-sp.jpg", cat: "insecticide",
+      name: { ar: "ثيوسيكلام هيدروجين أوكسالات 50%", en: "Thiocyclam hydrogen oxalate 50%" }, active: "Thiocyclam hydrogen oxalate", form: "SP 50%",
+      formNote: { ar: "عبوة 25 كجم", en: "25 kg pack" },
+      desc: { ar: "مبيد حشري جهازي بالملامسة والمعدة، يعمل على الجهاز العصبي للحشرات فيسبب الشلل ثم الموت. يستخدم ضد التربس وصانعات الأنفاق والذبابة البيضاء.",
+              en: "Systemic insecticide with contact and stomach action. It affects the insect nervous system, causing paralysis and death. Used against thrips, leafminers and whitefly." } },
+    { id: "mancozeb-80-wp", img: "product-mancozeb-80-wp.jpg", cat: "fungicide",
+      name: { ar: "مانكوزيب 80%", en: "Mancozeb 80%" }, active: "Mancozeb", form: "WP 80%",
+      formNote: { ar: "عبوة 25 كجم", en: "25 kg pack" },
+      desc: { ar: "مبيد فطري وقائي واسع المجال، يكون طبقة واقية على سطح الأوراق ويمنع إنبات الجراثيم.",
+              en: "Broad-spectrum protective fungicide that forms a film on the leaf surface and stops spore germination." } },
+    { id: "6-ba-98-tc", img: "product-6-ba-98-tc.jpg", cat: "pgr", raw: true,
+      name: { ar: "٦-بنزيل أدينين 98% (خام)", en: "6-BA 98% (raw)" }, active: "6-Benzyladenine (6-BA)", form: "TC 98%",
+      formNote: { ar: "عبوة 25 كجم", en: "25 kg pack" },
+      desc: { ar: "منظم نمو نباتي خام، منشط لانقسام الخلايا ويحفز التفريع الجانبي ويزيد التزهير والعقد ويقلل تساقط الأزهار والثمار ويحسن حجم الثمار وجودتها.",
+              en: "Raw plant growth regulator. Promotes cell division and lateral branching, improves flowering and fruit set, reduces flower and fruit drop and improves fruit size and quality." } },
+    { id: "sodium-nitrophenolate-98-tc", img: "product-sodium-nitrophenolate-98-tc.jpg", cat: "pgr", raw: true,
+      name: { ar: "نيتروفينولات صوديوم 98% (خام)", en: "Sodium nitrophenolate 98% (raw)" }, active: "Sodium nitrophenolate", form: "TC 98%",
+      formNote: { ar: "عبوة 25 كجم", en: "25 kg pack" },
+      desc: { ar: "منظم نمو نباتي خام، يزيد سرعة الإنبات ويقوي الجذور والنمو الخضري ويحسن التزهير والعقد وحجم الثمار، ويساعد النبات على تحمل الحرارة والملوحة.",
+              en: "Raw plant growth regulator. Speeds germination, strengthens roots and vegetative growth, improves flowering, fruit set and fruit size, and helps the plant tolerate heat and salinity." } }
   ];
 
   const L = () => (window.i18n ? window.i18n.lang : "ar");
