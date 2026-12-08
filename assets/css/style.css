@@ -246,12 +246,13 @@ section { padding: 64px 0; }
    pushed the pill half off the left edge on RTL (Arabic) pages. */
 .toast {
   position: fixed; bottom: calc(22px + env(safe-area-inset-bottom, 0px));
-  left: 50%; right: auto; transform: translate(-50%, 120px);
-  max-width: calc(100% - 32px); text-align: center; line-height: 1.45;
-  background: var(--primary); color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 700;
+  left: 0; right: 0; margin-inline: auto; width: fit-content;
+  max-width: calc(100% - 32px); transform: translateY(120px);
+  text-align: center; line-height: 1.45;
+  background: var(--primary); color: #fff; padding: 12px 20px; border-radius: 22px; font-weight: 700;
   transition: transform .35s ease; z-index: 200; box-shadow: var(--shadow);
 }
-.toast.show { transform: translate(-50%, 0); }
+.toast.show { transform: translateY(0); }
 
 /* Contact */
 .contact-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 30px; align-items: start; }
