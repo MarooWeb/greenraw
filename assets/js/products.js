@@ -161,9 +161,10 @@
     bumpFab._t = setTimeout(() => fab.classList.remove("bump"), 480);
   }
 
-  // Floating cart button: bottom-left, under the thumb while ordering. It replaces
-  // the header cart button, which was easy to miss on a phone.
+  // Floating cart button: only on the products list page, and only when the
+  // cart contains at least one item.
   function ensureCartFab() {
+    if (!/(^|\/)products\.html$/.test(window.location.pathname)) return;
     if (document.getElementById("cartFab") || !document.getElementById("cartModal")) return;
     const btn = document.createElement("button");
     btn.type = "button";
