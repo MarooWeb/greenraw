@@ -12,6 +12,11 @@
       "btn.lang": "تبديل اللغة",
       "btn.menu": "القائمة",
       "btn.cart": "سلة الطلبات",
+      "page.home": "GreenRaw — الرئيسية",
+      "page.products": "GreenRaw — المنتجات",
+      "page.about": "GreenRaw — من نحن",
+      "page.contact": "GreenRaw — تواصل معنا",
+      "footer.credit": "مبرمج بواسطة marooweb — اضغط للتواصل",
 
       "hero.title": "مواد خام وحلول زراعية بجودة ثابتة",
       "hero.desc": "GreenRaw شركة متخصصة في توريد المواد الخام الفعالة (TC) والمنتجات النهائية (Formulated) لقطاع المبيدات والأسمدة: مبيدات حشرية وأكاروسية وفطرية ومنظمات نمو نباتية.",
@@ -126,6 +131,11 @@
       "btn.lang": "Switch language",
       "btn.menu": "Menu",
       "btn.cart": "Order cart",
+      "page.home": "GreenRaw — Home",
+      "page.products": "GreenRaw — Products",
+      "page.about": "GreenRaw — About",
+      "page.contact": "GreenRaw — Contact",
+      "footer.credit": "Built by marooweb — tap to contact",
 
       "hero.title": "Raw materials and agricultural solutions with consistent quality",
       "hero.desc": "GreenRaw supplies active technical materials (TC) and formulated products for the pesticide and fertilizer sector: insecticides, acaricides, fungicides and plant growth regulators.",
@@ -254,6 +264,9 @@
       el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
       el.setAttribute("title", t(el.getAttribute("data-i18n-aria")));
     });
+    // The browser tab title follows the language too
+    const tk = document.documentElement.getAttribute("data-title-key");
+    if (tk) document.title = t(tk);
     const btn = document.getElementById("langBtn");
     if (btn) btn.textContent = current === "ar" ? "EN" : "AR";
     try { localStorage.setItem(STORAGE_KEY, current); } catch (e) {}
