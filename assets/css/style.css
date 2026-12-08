@@ -481,3 +481,52 @@ a { color: var(--link); }
 .btn.btn-danger:hover, .btn.btn-danger:focus-visible {
   background: #c62828; color: #fff; border-color: #c62828;
 }
+
+/* ===== Floating order cart (bottom-left) =====
+   The header cart button is gone: on a phone it was easy to miss while ordering.
+   This one stays in the bottom-left corner on every page, in both languages
+   (physical `left` on purpose), and opens the cart in a single tap. */
+.cart-fab {
+  position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: 58px; height: 58px; padding: 0; border: 0; border-radius: 18px;
+  display: grid; place-items: center; cursor: pointer;
+  background: var(--primary); color: #fff;
+  box-shadow: 0 10px 24px rgba(8, 30, 66, .35);
+  z-index: 90; transition: transform .2s ease, opacity .2s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.cart-fab svg { width: 26px; height: 26px; }
+.cart-fab:active { transform: scale(.93); }
+/* Count badge: physical top-right so it never lands on the screen edge in RTL */
+/* Physical right/left on purpose: `inset-inline-end` would flip the badge to the
+   screen edge in RTL and over the cart icon in LTR. */
+.cart-fab .badge {
+  top: -7px; right: -7px; left: auto;
+  min-width: 22px; height: 22px; padding: 0 6px; font-size: .76rem;
+  border: 2px solid var(--bg);
+}
+/* The cart icon wiggles every few seconds while there is something in the cart */
+@keyframes fab-wiggle {
+  0%, 70%, 100% { transform: rotate(0) translateY(0); }
+  76% { transform: rotate(-9deg) translateY(-2px); }
+  82% { transform: rotate(8deg); }
+  88% { transform: rotate(-4deg); }
+  94% { transform: rotate(0); }
+}
+/* A quick pop the moment an item lands in the cart */
+@keyframes fab-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.cart-fab.has-items svg { animation: fab-wiggle 6s ease-in-out infinite; }
+.cart-fab.bump { animation: fab-pop .45s cubic-bezier(.2, .7, .2, 1); }
+/* Hidden while the cart is open: it would sit on top of the send button */
+body.cart-open .cart-fab { opacity: 0; visibility: hidden; transform: translateY(26px); pointer-events: none; }
+/* Room at the bottom of the page so the button never covers the last row */
+.site-footer { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+/* The confirmation toast sits above the button instead of behind it, and never
+   swallows a tap: it is informational only. */
+.toast { bottom: calc(90px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+/* Dark mode: the light green needs a dark icon to stay readable */
+:root[data-theme="dark"] .cart-fab { color: #0f1a12; }
