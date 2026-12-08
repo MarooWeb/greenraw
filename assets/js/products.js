@@ -138,13 +138,43 @@
       b.textContent = cart.length;
       b.setAttribute("data-count", cart.length);
     });
+    const fab = document.getElementById("cartFab");
+    if (fab) fab.classList.toggle("has-items", cart.length > 0);
   }
   function addToCart(id, qty) {
     const item = cart.find(i => i.id === id);
     if (item) item.qty += qty;
     else cart.push({ id, qty, note: "" });
     saveCart();
+    bumpFab();
     toast(T("products.added"));
+  }
+
+  // The floating cart button pops when something lands in the cart
+  function bumpFab() {
+    const fab = document.getElementById("cartFab");
+    if (!fab) return;
+    fab.classList.remove("bump");
+    void fab.offsetWidth;
+    fab.classList.add("bump");
+    clearTimeout(bumpFab._t);
+    bumpFab._t = setTimeout(() => fab.classList.remove("bump"), 480);
+  }
+
+  // Floating cart button: bottom-left, under the thumb while ordering. It replaces
+  // the header cart button, which was easy to miss on a phone.
+  function ensureCartFab() {
+    if (document.getElementById("cartFab") || !document.getElementById("cartModal")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "cartFab";
+    btn.className = "cart-fab";
+    btn.setAttribute("data-i18n-aria", "btn.cart");
+    btn.setAttribute("aria-label", T("btn.cart"));
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3h2.3l2.5 12.1h11.3l2-8.2H6.2"/></svg><span class="badge" data-count="0"></span>';
+    btn.addEventListener("click", openCart);
+    document.body.appendChild(btn);
+    updateBadge();
   }
 
   function toast(msg) {
@@ -307,6 +337,7 @@
   function openCart() {
     renderCart();
     document.getElementById("cartModal").classList.add("open");
+    document.body.classList.add("cart-open");
   }
 
   function buildOrderMessage(note) {
@@ -352,6 +383,7 @@
 
   function closeAll() {
     document.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open"));
+    document.body.classList.remove("cart-open");
   }
 
   // Scroll reveal
@@ -413,6 +445,7 @@
   });
 
   document.addEventListener("DOMContentLoaded", () => {
+    ensureCartFab();
     updateBadge();
     renderFilters();
     renderCatalog();
