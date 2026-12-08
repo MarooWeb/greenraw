@@ -487,6 +487,7 @@ a { color: var(--link); }
    This one stays in the bottom-left corner on every page, in both languages
    (physical `left` on purpose), and opens the cart in a single tap. */
 .cart-fab {
+  display: none;
   position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   width: 58px; height: 58px; padding: 0; border: 0; border-radius: 18px;
   display: grid; place-items: center; cursor: pointer;
@@ -495,6 +496,7 @@ a { color: var(--link); }
   z-index: 90; transition: transform .2s ease, opacity .2s ease, box-shadow .2s ease;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
+.cart-fab.has-items { display: grid; }
 .cart-fab svg { width: 26px; height: 26px; }
 .cart-fab:active { transform: scale(.93); }
 /* Count badge: physical top-right so it never lands on the screen edge in RTL */
