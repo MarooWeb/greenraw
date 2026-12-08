@@ -396,6 +396,9 @@
   });
   document.addEventListener("input", (e) => {
     if (e.target.id === "productSearch") { query = e.target.value; renderCatalog(); }
+    // Keep the order note in memory: the cart re-renders after any remove/qty change
+    // and used to redraw the textarea empty, wiping whatever the customer had typed.
+    if (e.target.id === "orderNote") { orderNoteValue = e.target.value; return; }
     if (e.target.dataset && e.target.dataset.qty) {
       const item = cart.find(i => i.id === e.target.dataset.qty);
       if (item) { item.qty = Math.max(1, parseInt(e.target.value, 10) || 1); saveCart(); }
