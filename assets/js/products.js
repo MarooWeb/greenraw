@@ -194,7 +194,7 @@
       id: r.slug || r.id,
       img: r.image_url || base.img || null,
       cat: r.category || base.cat || "insecticide",
-      name: { ar: pick(r.name, bn.ar) || "", en: pick(r.name_en, bn.en, r.name, bn.ar) || "" },
+      name: { ar: pick(r.name, bn.ar) || "", en: pick(r.name_en, bn.en) || pick(r.name, bn.ar) || "" },
       active: pick(r.ingredient, base.active) || "",
       form: pick(r.form, base.form) || "",
       formNote: { ar: pick(r.form_note_ar, bf.ar) || "", en: pick(r.form_note_en, bf.en) || "" },
