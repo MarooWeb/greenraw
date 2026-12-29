@@ -8,13 +8,13 @@
   // img: null means no card image yet (shows a Placeholder box)
   const STATIC_PRODUCTS = [
     { id: "oxamyl-24-sl", img: null, cat: "insecticide",
-      name: { ar: "أوكساميل 24%", en: "Oxamyl 24%" }, active: "Oxamyl", form: "EC 24%",
-      formNote: { ar: "مستحلب مركز", en: "Emulsifiable concentrate" },
+      name: { ar: "أوكساميل 24%", en: "Oxamyl 24%" }, active: "Oxamyl", form: "SL 24%",
+      formNote: { ar: "مركز قابل للذوبان (SL)", en: "Soluble concentrate (SL)" },
       size: { ar: "5 لتر : 200 لتر", en: "5 L : 200 L" },
-      desc: { ar: "يكافح جميع أنواع النيماتودا (تعقد الجذور والتقزم) والحشرات الثاقبة الماصة (المن، التربس، الذبابة البيضاء). جهازي يمتص عبر الجذور والأوراق.",
+      desc: { ar: "يكافح جميع أنواع النيماتودا (تعقد الجذور والتقزم) والحشرات الثاقبة الماصة (المن، التربس، الذبابة البيضاء). جهازياً يمتص عبر الجذور والأوراق.",
               en: "Controls all nematode types (root knot and stunting) and sucking insects (aphids, thrips, whitefly). Systemic, absorbed through roots and leaves." } },
     { id: "dimethoate-40-ec", img: "product-dimethoate-40-ec.jpg", cat: "insecticide",
-      name: { ar: "دايمثويت 40%", en: "Dimethoate 40%" }, active: "Dimethoate", form: "EC 40%",
+      name: { ar: "دايميثويت 40%", en: "Dimethoate 40%" }, active: "Dimethoate", form: "EC 40%",
       formNote: { ar: "مستحلب مركز", en: "Emulsifiable concentrate" },
       size: { ar: "5 لتر : 200 لتر", en: "5 L : 200 L" },
       desc: { ar: "مبيد حشري وأكاروسي فسفوري عضوي جهازي واسع الطيف، لمكافحة الحشرات الثاقبة الماصة (المن، الذبابة البيضاء، البق الدقيقي، التربس، صانعات الأنفاق).",
@@ -44,7 +44,7 @@
       desc: { ar: "مانع انسلاخ: يمنع تكوين الكيتين، فيوقف نمو اليرقات ويمنع تحولها لحشرات كاملة.",
               en: "Molt inhibitor: blocks chitin formation, stopping larval growth and preventing them from becoming adults." } },
     { id: "imidacloprid-35-sc", img: "product-imidacloprid-35-sc.jpg", cat: "insecticide",
-      name: { ar: "إميدا كلوبرايد 35%", en: "Imidacloprid 35%" }, active: "Imidacloprid", form: "SC 35%",
+      name: { ar: "إيميداكلوبريد 35%", en: "Imidacloprid 35%" }, active: "Imidacloprid", form: "SC 35%",
       formNote: { ar: "ومتاح 70% WG", en: "Also available as 70% WG" },
       size: { ar: "5 لتر : 200 لتر", en: "5 L : 200 L" },
       desc: { ar: "مبيد حشري جهازي واسع الطيف من مجموعة النيونيكوتينويد.",
@@ -56,7 +56,7 @@
       desc: { ar: "يؤثر على الجهاز العصبي للحشرة؛ فعال جدًا ضد النمل والصراصير والنمل الأبيض وبعض الآفات الزراعية.",
               en: "Acts on the insect nervous system; very effective against ants, cockroaches, termites and some field pests." } },
     { id: "cypermethrin-10-ec", img: null, cat: "insecticide",
-      name: { ar: "سايبر مثرين 25%", en: "Cypermethrin 25%" }, active: "Cypermethrin", form: "EC 25%",
+      name: { ar: "سايبرمثرين 25%", en: "Cypermethrin 25%" }, active: "Cypermethrin", form: "EC 25%",
       formNote: { ar: "", en: "" },
       size: { ar: "5 لتر : 200 لتر", en: "5 L : 200 L" },
       desc: { ar: "يؤثر على قنوات الصوديوم في الأعصاب؛ فعال ضد الحشرات الزاحفة والطائرة (ذباب، بعوض، صراصير).",
@@ -194,7 +194,7 @@
       id: r.slug || r.id,
       img: r.image_url || base.img || null,
       cat: r.category || base.cat || "insecticide",
-      name: { ar: pick(r.name, bn.ar) || "", en: pick(r.name_en, bn.en) || "" },
+      name: { ar: pick(r.name, bn.ar) || "", en: pick(r.name_en, bn.en, r.name, bn.ar) || "" },
       active: pick(r.ingredient, base.active) || "",
       form: pick(r.form, base.form) || "",
       formNote: { ar: pick(r.form_note_ar, bf.ar) || "", en: pick(r.form_note_en, bf.en) || "" },
@@ -236,7 +236,7 @@
     return /^(https?:)?\/\//.test(p.img) || p.img.charAt(0) === "/" ? p.img : IMG + p.img;
   };
   const priceTag = (p) => (p.price > 0
-    ? `<div class="p-price">${p.price.toLocaleString("en-US")}<span>${L() === "ar" ? "جنيه" : "EGP"}</span></div>`
+    ? `<div class="p-price">${p.price.toLocaleString("en-US")} <span>${L() === "ar" ? "جنيه" : "EGP"}</span></div>`
     : "");
 
   // Cart
@@ -562,6 +562,11 @@
       .then(r => r.ok ? r.json() : r.text().then(t => Promise.reject(new Error(t || ("HTTP " + r.status)))))
       .then(code => {
         const saved = typeof code === "string" ? code : "";
+        // الطلب اتسجل خلاص: نفضي السلة عشان مايتكررش
+        cart = [];
+        saveCart();
+        renderCart();
+        closeAll();
         toast(ar ? ("طلبك اتسجل: " + saved) : ("Order saved: " + saved));
         goWhatsApp(saved);
       })
