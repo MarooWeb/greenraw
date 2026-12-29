@@ -201,7 +201,8 @@
       size: { ar: pick(r.size_ar, bs.ar) || "", en: pick(r.size_en, bs.en) || "" },
       desc: { ar: pick(r.desc_ar, bd.ar) || "", en: pick(r.desc_en, bd.en) || "" },
       price: Number(r.price) || 0,
-      raw: !!r.is_raw
+      raw: !!r.is_raw,
+      pid: r.id || null
     };
   }
 
@@ -445,18 +446,35 @@
           <button class="btn btn-danger btn-small" data-remove="${item.id}">${esc(T("products.cart.remove"))}</button>
         </div>`;
     }).join("");
+    const ar = L() === "ar";
     body.innerHTML = `
       ${rows}
       <div class="field" style="margin-top:16px">
+        <label for="orderName">${ar ? "اسمك" : "Your name"}</label>
+        <input id="orderName" class="input" type="text" autocomplete="name" placeholder="${ar ? "الاسم اللي نتواصل بيه" : "Name we can reach you with"}" value="${esc(orderNameValue)}">
+      </div>
+      <div class="field">
+        <label for="orderPhone">${ar ? "رقم الموبايل" : "Mobile number"}</label>
+        <input id="orderPhone" class="input" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="${esc(orderPhoneValue)}">
+      </div>
+      <div class="field">
+        <label for="orderGov">${ar ? "المحافظة (اختياري)" : "Governorate (optional)"}</label>
+        <input id="orderGov" class="input" type="text" placeholder="${ar ? "مثال: المنوفية" : "e.g. Menoufia"}" value="${esc(orderGovValue)}">
+      </div>
+      <div class="field">
         <label for="orderNote">${esc(T("products.cart.note"))}</label>
         <textarea id="orderNote" class="textarea" placeholder="${esc(T("products.cart.note.ph"))}">${esc(orderNoteValue)}</textarea>
       </div>
+      <p id="orderErr" style="display:none;color:#e0705f;font-size:.92rem;margin:0 0 10px"></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between">
         <button class="btn btn-outline btn-small" id="clearCart">${esc(T("products.cart.clear"))}</button>
         <button class="btn" id="sendOrder">${esc(T("products.cart.send"))}</button>
       </div>`;
   }
   let orderNoteValue = "";
+  let orderNameValue = "";
+  let orderPhoneValue = "";
+  let orderGovValue = "";
 
   function openCart() {
     renderCart();
@@ -464,15 +482,20 @@
     document.body.classList.add("cart-open");
   }
 
-  function buildOrderMessage(note) {
+  function buildOrderMessage(note, code, name, phone) {
     const base = new URL(document.baseURI);
     const lines = [];
-    if (L() === "ar") {
+    const arMsg = L() === "ar";
+    if (arMsg) {
       lines.push("مرحباً GreenRaw، أريد طلب المنتجات التالية:");
     } else {
       lines.push("Hello GreenRaw, I would like to order the following products:");
     }
     lines.push("");
+    if (code) lines.push((arMsg ? "رقم الطلب: " : "Order no.: ") + code);
+    if (name) lines.push((arMsg ? "الاسم: " : "Name: ") + name);
+    if (phone) lines.push((arMsg ? "الموبايل: " : "Phone: ") + phone);
+    if (code || name || phone) lines.push("");
     cart.forEach((item, i) => {
       const p = byId(item.id);
       if (!p) return;
@@ -498,11 +521,55 @@
   }
 
   function sendOrder() {
-    const note = (document.getElementById("orderNote") || {}).value || "";
-    orderNoteValue = note;
     if (!cart.length) return;
-    const msg = buildOrderMessage(note);
-    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    const ar = L() === "ar";
+    const val = (id) => { const el = document.getElementById(id); return el ? el.value : ""; };
+    orderNoteValue = val("orderNote");
+    orderNameValue = val("orderName").trim();
+    orderPhoneValue = val("orderPhone").trim();
+    orderGovValue = val("orderGov").trim();
+    const errEl = document.getElementById("orderErr");
+    const showErr = (m) => { if (errEl) { errEl.textContent = m; errEl.style.display = "block"; } };
+    if (!orderNameValue) { showErr(ar ? "اكتب اسمك الأول." : "Please write your name."); return; }
+    if (!/^[0-9+\s()-]{7,}$/.test(orderPhoneValue)) { showErr(ar ? "اكتب رقم موبايل صح." : "Please write a valid mobile number."); return; }
+    if (errEl) errEl.style.display = "none";
+
+    // Open the WhatsApp tab now, inside the click, so the browser does not block it.
+    const wa = window.open("", "_blank");
+    const btn = document.getElementById("sendOrder");
+    const label = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.textContent = ar ? "بيبعت…" : "Sending…"; }
+    const goWhatsApp = (code) => {
+      const msg = buildOrderMessage(orderNoteValue, code, orderNameValue, orderPhoneValue);
+      const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+      if (wa && !wa.closed) wa.location.href = url; else window.open(url, "_blank", "noopener");
+      if (btn) { btn.disabled = false; btn.textContent = label; }
+    };
+
+    const items = cart.map(i => {
+      const p = byId(i.id);
+      return { product_id: (p && p.pid) || null, qty: Math.max(1, Number(i.qty) || 1), name: p ? p.name.ar : "" };
+    });
+
+    fetch(SB_URL + "/rest/v1/rpc/create_order", {
+      method: "POST",
+      headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        p_name: orderNameValue, p_phone: orderPhoneValue, p_gov: orderGovValue,
+        p_address: null, p_notes: orderNoteValue.trim() || null, p_items: items
+      })
+    })
+      .then(r => r.ok ? r.json() : r.text().then(t => Promise.reject(new Error(t || ("HTTP " + r.status)))))
+      .then(code => {
+        const saved = typeof code === "string" ? code : "";
+        toast(ar ? ("طلبك اتسجل: " + saved) : ("Order saved: " + saved));
+        goWhatsApp(saved);
+      })
+      .catch(err => {
+        console.warn("order not saved to the dashboard", err);
+        toast(ar ? "مش اتسجل في اللوحة — واتساب هيفتح عادي" : "Not saved to the dashboard — WhatsApp still opens");
+        goWhatsApp("");
+      });
   }
 
   function closeAll() {
@@ -555,6 +622,9 @@
     // Keep the order note in memory: the cart re-renders after any remove/qty change
     // and used to redraw the textarea empty, wiping whatever the customer had typed.
     if (e.target.id === "orderNote") { orderNoteValue = e.target.value; return; }
+    if (e.target.id === "orderName") { orderNameValue = e.target.value; return; }
+    if (e.target.id === "orderPhone") { orderPhoneValue = e.target.value; return; }
+    if (e.target.id === "orderGov") { orderGovValue = e.target.value; return; }
     if (e.target.dataset && e.target.dataset.qty) {
       const item = cart.find(i => i.id === e.target.dataset.qty);
       if (item) { item.qty = Math.max(1, parseInt(e.target.value, 10) || 1); saveCart(); }
