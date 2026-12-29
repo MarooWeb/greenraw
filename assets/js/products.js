@@ -6,7 +6,7 @@
   const CART_KEY = "greenraw-cart";
 
   // img: null means no card image yet (shows a Placeholder box)
-  const PRODUCTS = [
+  const STATIC_PRODUCTS = [
     { id: "oxamyl-24-sl", img: null, cat: "insecticide",
       name: { ar: "أوكساميل 24%", en: "Oxamyl 24%" }, active: "Oxamyl", form: "EC 24%",
       formNote: { ar: "مستحلب مركز", en: "Emulsifiable concentrate" },
@@ -173,8 +173,70 @@
   const L = () => (window.i18n ? window.i18n.lang : "ar");
   const T = (k) => (window.i18n ? window.i18n.t(k) : k);
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // ---- live data -------------------------------------------------------
+  // The catalogue now lives in the Supabase table `products` (the same one the
+  // admin dashboard writes to). STATIC_PRODUCTS above stays as the offline
+  // fallback: if the API is unreachable the site shows exactly what it used to.
+  const SB_URL = "https://rkznmlznzfwspzbuwkii.supabase.co";
+  const SB_KEY = "sb_publishable_zuSGZhOe3-5E3tRnrO1Yyg_v8PqwFmT";
+  const CACHE_KEY = "greenraw-products-v1";
+
+  let PRODUCTS = STATIC_PRODUCTS.slice();
+
+  // A DB value wins only when it is actually filled in; an empty or null column
+  // means "keep the original text from the static catalogue".
+  const pick = (v, fb) => (v === null || v === undefined || v === "") ? fb : v;
+
+  function fromRow(r) {
+    const base = STATIC_PRODUCTS.find(p => p.id === r.slug) || {};
+    const bn = base.name || {}, bd = base.desc || {}, bf = base.formNote || {}, bs = base.size || {};
+    return {
+      id: r.slug || r.id,
+      img: r.image_url || base.img || null,
+      cat: r.category || base.cat || "insecticide",
+      name: { ar: pick(r.name, bn.ar) || "", en: pick(r.name_en, bn.en) || "" },
+      active: pick(r.ingredient, base.active) || "",
+      form: pick(r.form, base.form) || "",
+      formNote: { ar: pick(r.form_note_ar, bf.ar) || "", en: pick(r.form_note_en, bf.en) || "" },
+      size: { ar: pick(r.size_ar, bs.ar) || "", en: pick(r.size_en, bs.en) || "" },
+      desc: { ar: pick(r.desc_ar, bd.ar) || "", en: pick(r.desc_en, bd.en) || "" },
+      price: Number(r.price) || 0,
+      raw: !!r.is_raw
+    };
+  }
+
+  function applyRows(rows) {
+    if (!Array.isArray(rows) || !rows.length) return false;
+    PRODUCTS = rows.map(fromRow);
+    renderFilters(); renderCatalog(); renderFeatured(); renderCart();
+    return true;
+  }
+
+  function warmCache() {
+    try {
+      const c = JSON.parse(localStorage.getItem(CACHE_KEY));
+      if (c && Array.isArray(c.rows) && c.rows.length && Date.now() - (c.at || 0) < 86400000) applyRows(c.rows);
+    } catch (e) {}
+  }
+
+  function loadProducts() {
+    const url = SB_URL + "/rest/v1/products?select=*&active=eq.true&order=sort_order.asc";
+    return fetch(url, { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } })
+      .then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))
+      .then(rows => {
+        if (applyRows(rows)) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), rows })); } catch (e) {} }
+      })
+      .catch(() => { /* keep whatever we already show */ });
+  }
+
   const byId = (id) => PRODUCTS.find(p => p.id === id);
-  const imgPath = (p) => (p.img ? IMG + p.img : null);
+  const imgPath = (p) => {
+    if (!p.img) return null;
+    return /^(https?:)?\/\//.test(p.img) || p.img.charAt(0) === "/" ? p.img : IMG + p.img;
+  };
+  const priceTag = (p) => (p.price > 0
+    ? `<div class="p-price">${p.price.toLocaleString("en-US")}<span>${L() === "ar" ? "جنيه" : "EGP"}</span></div>`
+    : "");
 
   // Cart
   function loadCart() {
@@ -255,6 +317,7 @@
       <article class="card product-card reveal">
         ${media}
         <div class="name">${esc(name)}</div>
+        ${priceTag(p)}
         <div class="active"><span class="ltr" dir="ltr">${esc(p.active)}</span> · <span class="tag">${esc(p.form)}</span> ${variant}</div>
         <div class="row">
           <button class="btn btn-outline btn-small" data-view="${p.id}">${esc(T("products.view"))}</button>
@@ -262,6 +325,13 @@
         </div>
       </article>`;
   }
+
+  (function injectPriceCss() {
+    const css = ".product-card .p-price{font-weight:700;font-size:1.02rem;margin:2px 0 6px}" +
+                ".p-price span{font-size:.72em;font-weight:600;margin-inline-start:4px;opacity:.75}";
+    const add = () => { const s = document.createElement("style"); s.textContent = css; document.head.appendChild(s); };
+    if (document.head) add(); else document.addEventListener("DOMContentLoaded", add);
+  })();
 
   // Featured on home (fixed picks that have images)
   function renderFeatured() {
@@ -323,6 +393,7 @@
         <div>${media}</div>
         <div>
           <h2 style="font-size:1.4rem">${esc(name)}</h2>
+          ${priceTag(p)}
           <p class="muted">${esc(p.desc[L()])}</p>
           <div class="spec">
             <div><span>${esc(T("products.active"))}</span><span dir="ltr" class="ltr">${esc(p.active)}</span></div>
@@ -500,9 +571,11 @@
   document.addEventListener("DOMContentLoaded", () => {
     ensureCartFab();
     updateBadge();
+    warmCache();
     renderFilters();
     renderCatalog();
     renderFeatured();
+    loadProducts();
     const cartBtn = document.getElementById("cartBtn");
     if (cartBtn) cartBtn.addEventListener("click", openCart);
   });
